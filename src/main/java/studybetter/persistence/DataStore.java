@@ -28,6 +28,8 @@ public final class DataStore {
     }
 
     private static DataStore instance;
+    private static Path dataDirectory = Path.of(
+            System.getenv().getOrDefault("STUDYBETTER_DATA_DIR", "data"));
 
     private final Path filePath;
     private final Gson gson;
@@ -48,9 +50,16 @@ public final class DataStore {
     // the only way to get the DataStore
     public static synchronized DataStore getInstance() {
         if (instance == null) {
-            instance = new DataStore(Path.of("data", "studybetter.json"));
+            instance = new DataStore(dataDirectory.resolve("studybetter.json"));
         }
         return instance;
+    }
+
+    /** Configure the storage directory before the singleton is first used. */
+    public static synchronized void setDataDirectory(Path directory) {
+        if (instance != null) throw new IllegalStateException("DataStore is already initialized");
+        if (directory == null) throw new IllegalArgumentException("Data directory is required");
+        dataDirectory = directory;
     }
 
     public List<Course> getCourses() { return data.courses; }

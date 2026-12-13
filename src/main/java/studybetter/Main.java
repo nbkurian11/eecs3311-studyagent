@@ -1,6 +1,7 @@
 package studybetter;
 
 import studybetter.controller.AgentController;
+import studybetter.eval.EvalMain;
 import studybetter.ui.CLIApp;
 import studybetter.ui.MainWindow;
 
@@ -18,6 +19,10 @@ import java.nio.file.Files;
  */
 public class Main {
     public static void main(String[] args) {
+        if (args.length > 0 && "--eval-session".equals(args[0])) {
+            EvalMain.run(args);
+            return;
+        }
         CliOptions options;
         try {
             options = CliOptions.parse(args);

@@ -15,3 +15,5 @@ out/
 data/
 data-old/
 data-*/
+kuma/results/
+kuma/my-agent.jar
