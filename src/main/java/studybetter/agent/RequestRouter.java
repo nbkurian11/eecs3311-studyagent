@@ -13,12 +13,18 @@ import studybetter.service.GradeBook;
 import studybetter.service.ProgressDashboard;
 
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Classifies natural-language requests, validates the result, and executes supported actions via the facade. */
 public final class RequestRouter {
     private static final String AI_UNAVAILABLE = "The AI service is unavailable right now, so I can't process that request. Please try again later.";
+    private static final String CLASSIFICATION_UNUSABLE = "I couldn't understand that request. Please rephrase it and try again.";
+    private static final Pattern COURSE_CODE = Pattern.compile("(?i)(?<![A-Z0-9])[A-Z]+\\d+[A-Z0-9]*(?![A-Z0-9])");
     private static final String ACTIONS = "list_courses, add_course, add_assessment, deadlines, enter_grade, " +
             "grade_status, explain, mastery, start_session, end_session, study_time, dashboard, study_plan, help, unsupported";
     private static final List<String> ARGUMENTS = List.of("course", "code", "name", "term", "title", "weight",
@@ -36,9 +42,15 @@ public final class RequestRouter {
         JsonObject request;
         try {
             request = classify(input);
+        } catch (studybetter.llm.LLMException e) {
+            System.err.println("AI request failed: " + safeMessage(e));
+            return AI_UNAVAILABLE;
+        } catch (ClassificationException e) {
+            System.err.println("Request classification failed: " + safeMessage(e));
+            return CLASSIFICATION_UNUSABLE;
         } catch (RuntimeException e) {
             System.err.println("Request classification failed: " + safeMessage(e));
-            return AI_UNAVAILABLE;
+            return CLASSIFICATION_UNUSABLE;
         }
         String action = string(request, "action");
         JsonObject args = request.has("args") && request.get("args").isJsonObject()
@@ -69,12 +81,13 @@ public final class RequestRouter {
         try { return parseClassification(reply); }
         catch (RuntimeException first) {
             String retry = llm.generate(prompt + "\nYour last reply was invalid. Return strict JSON with a valid action and args object.");
-            return parseClassification(retry);
+            try { return parseClassification(retry); }
+            catch (RuntimeException second) { throw new ClassificationException(safeMessage(second), second); }
         }
     }
 
     private static JsonObject parseClassification(String text) {
-        JsonElement parsed = JsonParser.parseString(text.trim());
+        JsonElement parsed = JsonParser.parseString(extractFirstJsonObject(text));
         if (!parsed.isJsonObject()) throw new IllegalArgumentException("Expected JSON object");
         JsonObject object = parsed.getAsJsonObject();
         String action = string(object, "action");
@@ -86,6 +99,41 @@ public final class RequestRouter {
                 throw new IllegalArgumentException("Invalid argument: " + entry.getKey());
         }
         return object;
+    }
+
+    /** Extracts the first balanced JSON object, ignoring markdown fences and surrounding prose. */
+    private static String extractFirstJsonObject(String text) {
+        if (text == null) throw new IllegalArgumentException("Model returned no classification text");
+        int start = -1;
+        int depth = 0;
+        boolean inString = false;
+        boolean escaped = false;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (start < 0) {
+                if (ch == '{') {
+                    start = i;
+                    depth = 1;
+                    inString = false;
+                    escaped = false;
+                }
+                continue;
+            }
+            if (inString) {
+                if (escaped) escaped = false;
+                else if (ch == '\\') escaped = true;
+                else if (ch == '"') inString = false;
+                continue;
+            }
+            if (ch == '"') inString = true;
+            else if (ch == '{') depth++;
+            else if (ch == '}' && --depth == 0) return text.substring(start, i + 1);
+        }
+        throw new IllegalArgumentException("No complete JSON object found in model response");
+    }
+
+    private static final class ClassificationException extends RuntimeException {
+        private ClassificationException(String message, Throwable cause) { super(message, cause); }
     }
 
     private String execute(String action, JsonObject a, String input) {
@@ -197,7 +245,26 @@ public final class RequestRouter {
         if (c == null && lastCourse != null) c = lastCourse;
         if (c == null && controller.getCourses().size() == 1) c = controller.getCourses().getFirst().getCode();
         if (c == null) throw new IllegalArgumentException("Which course do you mean?");
-        lastCourse = controller.findCourse(c).getCode(); return lastCourse;
+        lastCourse = resolveCourse(c); return lastCourse;
+    }
+    private String resolveCourse(String selector) {
+        List<Course> courses = controller.getCourses();
+        List<Course> exactMatches = courses.stream()
+                .filter(c -> c.getCode().equalsIgnoreCase(selector) || c.getName().equalsIgnoreCase(selector))
+                .toList();
+        if (exactMatches.size() == 1) return exactMatches.getFirst().getCode();
+        if (exactMatches.size() > 1) throw new IllegalArgumentException("Which course do you mean?");
+
+        Set<Course> codeMatches = new LinkedHashSet<>();
+        Matcher matcher = COURSE_CODE.matcher(selector);
+        while (matcher.find()) {
+            for (Course course : courses) {
+                if (course.getCode().equalsIgnoreCase(matcher.group())) codeMatches.add(course);
+            }
+        }
+        if (codeMatches.size() == 1) return codeMatches.iterator().next().getCode();
+        if (codeMatches.size() > 1) throw new IllegalArgumentException("Which course do you mean?");
+        return controller.findCourse(selector).getCode();
     }
     private static String required(JsonObject a, String key, String question) {
         String s = optionalString(a, key); if (s == null) throw new IllegalArgumentException(question); return s;

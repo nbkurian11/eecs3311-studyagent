@@ -85,14 +85,23 @@ class RequestRouterLocalCheckTest extends TestData {
     }
 
     @Test
-    void returnsUnavailableMessageAfterTwoUnusableClassificationReplies() {
+    void asksForRephrasingAfterTwoUnusableClassificationReplies() {
         RecordingController controller = controllerWithOneCourse();
         AtomicInteger calls = new AtomicInteger();
         LLMClient llm = prompt -> { calls.incrementAndGet(); return "not JSON"; };
 
-        assertEquals("The AI service is unavailable right now, so I can't process that request. Please try again later.",
+        assertEquals("I couldn't understand that request. Please rephrase it and try again.",
                 new RequestRouter(controller, llm).answer("List my courses."));
         assertEquals(2, calls.get());
+    }
+
+    @Test
+    void keepsUnavailableMessageForActualLlmFailure() {
+        RecordingController controller = controllerWithOneCourse();
+        LLMClient llm = prompt -> { throw new studybetter.llm.LLMException("HTTP 429: quota exceeded"); };
+
+        assertEquals("The AI service is unavailable right now, so I can't process that request. Please try again later.",
+                new RequestRouter(controller, llm).answer("List my courses."));
     }
 
     @Test

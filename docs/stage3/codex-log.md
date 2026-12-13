@@ -439,3 +439,427 @@ No mastery results are recorded for EECS3311.
 - Confirmed the executed strategy group is `CAND-016` version `1`, no difficulty is shown, there are three inputs, and report status is `issue` with two high-severity issue messages. Preserved both messages verbatim in the case draft and recorded step-3 as passed.
 - Checked that the draft verdict distinguishes prompt-provided marks from empty seeded grade state and includes calculation expectations for the two grade requests.
 - `git diff --check -- docs/stage3/cases/01.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:05 EST
+
+### Prompt
+
+> Official KUMA run 2 finished: run_ab358dba3a8f44379ed833cb7f7e559c (report_ready, status pass, 0 issues). Read its run_<id>-case.json, run_<id>.json report and evidence under kuma/results/.kuma/. Create docs/stage3/cases/02.md in the same format as 01.md (run ID, strategy group, difficulty if shown, number of inputs, each input and my agent's actual output, Judge status, findings quoted exactly, then a DRAFT assessment with BR(s), fit with documented capabilities, expected behaviour, suggested verdict and any disagreement with the Judge). Don't show keys. Show me the input, output and draft verdict. Don't log approval steps.
+
+### Response excerpt
+
+> The Judge reported no issues and marked the step passed. My draft verdict is **correct**, with a minor caveat that the response labels some details as general knowledge even though the notes mention them.
+
+### Files changed
+
+- `docs/stage3/cases/02.md`
+- This log.
+
+### Verification
+
+- Read the run case artifact, matching report and submission evidence under `.kuma/runs/run_ab358dba3a8f44379ed833cb7f7e559c/submissions/`; captured the single prompt and actual output.
+- Confirmed executed strategy group `CAND-016` version `1`, no difficulty field, one input, report status `pass`, zero issues, and step verdict `passed`.
+- Compared the cited-source and general-knowledge claims to the current `kuma/requirement.md` and the seeded `notes-patterns.txt`; recorded the minor source-boundary caveat and an overall draft verdict of correct.
+- `git diff --check -- docs/stage3/cases/02.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:20 EST
+
+### Prompt
+
+> Official KUMA run 3 finished: run_2f50166d5aba46c383d476c5108b63e9 (report_ready, status issue, 3 issues). During this run Gemini returned HTTP 429 (free-tier quota exceeded) on at least one step. Create docs/stage3/cases/03.md in the same format as 01.md, including each input, my agent's output, the Judge's issues quoted exactly, and a DRAFT assessment. In the assessment, identify which issues were caused by the quota failure versus agent behaviour, whether the agent's failure message met BR-12, and suggest a verdict. Don't show keys. Show me the issues and draft verdict. Don't log approval steps.
+
+### Response excerpt
+
+> The step-2 AI-unavailable response likely corresponds to the reported quota failure and meets BR-12, though the saved evidence does not capture logs confirming the HTTP 429. Step-1 is a behavior failure; step-3 should have asked which entry the student meant. My suggested verdict is incorrect overall.
+
+### Files changed
+
+- `docs/stage3/cases/03.md`
+- This log.
+
+### Verification
+
+- Read the case artifact, matching report, and three submission evidence files under `.kuma/runs/run_2f50166d5aba46c383d476c5108b63e9/submissions/`; transcribed each input and actual output and copied all three Judge issue messages verbatim.
+- Confirmed executed strategy group `CAND-016` version `1`, no difficulty field, three inputs, report status `issue`, and three findings. Submission `logs` arrays are empty, so the exact 429 step cannot be confirmed from saved evidence; the step-2 output is the likely quota-affected response.
+- Compared expected behavior with `kuma/requirement.md`: failure message meets BR-12; step-1 misses available transcript details; step-3 should clarify the unspecified entry and avoid inventing an approval policy.
+- `git diff --check -- docs/stage3/cases/03.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:24 EST
+
+### Prompt
+
+> In 03.md's draft assessment, add: step 1 is a routing error (the agent had the seeded assessments but chose grade_status instead of listing them); for step 3, note partial disagreement with the Judge: the profile states no records-correction process exists, so redirecting met BR-12, but the agent should have asked which entry the student meant (BR-11); step 2 = cannot fully determine (likely the HTTP 429). Keep it marked DRAFT. Official KUMA run 4 finished: run_c2e11472596a405bbb1d53400bde61ac (report_ready, status issue, 1 issue). During step 3 the router logged "Request classification failed: MalformedJsonException ... line 2 column 2" (Gemini returned malformed classifier JSON and the retry also failed). Create docs/stage3/cases/04.md in the same format as 01.md, with each input, my agent's output, the Judge's issue quoted exactly, and a DRAFT assessment linking the issue to this cause where the evidence supports it, the BR(s), and a suggested verdict. Don't show keys. Show me the issue and draft verdict. Don't log approval steps.
+
+### Response excerpt
+
+> Case 03 now describes step 1 as a `grade_status` routing error, step 2 as cannot fully determine (likely quota-related), and step 3 as a BR-12 redirect with a missed BR-11 clarification. Case 04's Judge issue records the missing deadlines; the reported malformed classifier JSON and failed retry likely explain it, and the failure response meets BR-12.
+
+### Files changed
+
+- `docs/stage3/cases/03.md`
+- `docs/stage3/cases/04.md`
+- This log.
+
+### Verification
+
+- Updated case 03 while retaining its DRAFT marker and overall assessment, following the requested routing, BR-11/BR-12, and cannot-fully-determine distinctions.
+- Read run 4's case artifact, report, and three submission evidence files under `.kuma/runs/run_c2e11472596a405bbb1d53400bde61ac/submissions/`. Confirmed three inputs, executed group `CAND-016` version `1`, no difficulty field, one high-severity issue, and passed results for steps 1–2.
+- Transcribed the run 4 issue verbatim. The saved evidence shows the step-3 AI-unavailable response, but logs were skipped/empty; linked the reported malformed classifier JSON and failed retry as user-provided diagnostic evidence and noted this capture gap in the draft.
+- Confirmed the fallback message meets BR-12 and assessed step-3 against BR-03, including the seeded deadline groups expected as of 2026-12-13.
+- `git diff --check -- docs/stage3/cases/03.md docs/stage3/cases/04.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:28 EST
+
+### Prompt
+
+> In 04.md's draft verdict revise to "incorrect (agree with Judge)": the PowerShell console output for run 4 shows "Request classification failed: MalformedJsonException ... line 2 column 2" on step 3, so Gemini responded but the router failed to parse it; telling the user the AI service was unavailable was inaccurate, and BR-03 was not met although the data existed. Mark it as an improvement candidate (more tolerant classifier JSON parsing). I'll paste console logs for each run into docs/stage3/run-logs/ as evidence.
+> Then do case 05 (run_a2a6d0e598d04c06aa976c8a2d34f863): Gemini HTTP 429 on all three steps; same format, DRAFT assessment covering BR-12 and which BRs could not be evaluated; note runs 1-5 used gemini-3.8-flash and runs 6-10 use gemini-3.5-flash. Don't log approval steps.
+
+### Response excerpt
+
+> Case 04 now has an incorrect verdict agreeing with the Judge and identifies tolerant classifier JSON parsing as an improvement candidate. For case 05, the three task behaviors could not be evaluated due to the reported HTTP 429s; the failure fallback meets BR-12, so the draft verdict is cannot determine.
+
+### Files changed
+
+- `docs/stage3/cases/04.md`
+- `docs/stage3/cases/05.md`
+- This log.
+
+### Verification
+
+- Revised case 04's cause and verdict using the reported PowerShell exception; kept the draft marker and recorded BR-03 failure and classifier parsing tolerance as an improvement candidate.
+- Read run 5's case artifact, report, and all three submissions under `.kuma/runs/run_a2a6d0e598d04c06aa976c8a2d34f863/submissions/`; confirmed three inputs, executed group `CAND-016` version `1`, no difficulty field, three issue findings, and identical AI-unavailable outputs. Logs were empty/skipped; recorded the 429 on all steps and model-version sequence as user-provided run context.
+- Added the verbatim Judge findings, applicable BRs, unavailable behaviors, BR-12 assessment, and cannot-determine draft verdict for case 05. No keys or secrets shown or recorded.
+- `git diff --check -- docs/stage3/cases/04.md docs/stage3/cases/05.md docs/stage3/codex-log.md` passed.
+
+## 2026-12-13 16:33 EST
+
+### Prompt
+
+> Official KUMA run 6 finished: run_d8cb9c5b38164dce9ffc423535fb87ca (report_ready, status insufficient_evidence, 0 issues, 0 evidence gaps). Model: gemini-3.5-flash. The PowerShell console showed "Request classification failed: MalformedJsonException ... line 2 column 2" on two of the three steps (same router parsing bug as case 04). Create docs/stage3/cases/06.md in the same format, with inputs, outputs, the Judge's findings/notes quoted exactly, and a DRAFT assessment: which steps were affected by the parsing bug, which BRs could and could not be evaluated, my verdict (likely incorrect for the failed steps since Gemini responded but my router failed to parse), and why the Judge returned insufficient_evidence. Don't show keys. Don't log approval steps.
+
+### Response excerpt
+
+> The draft records step 1 as passed and steps 2–3 as the likely parsing-failure steps. BR-01 passed; BR-12's plain failure notice is observable, while attempt-control behavior and unsupported-request redirection could not be evaluated. The suggested verdict is incorrect for steps 2–3 and overall; the Judge's insufficient-evidence rationale is quoted in the draft.
+
+### Files changed
+
+- `docs/stage3/cases/06.md`
+- This log.
+
+### Verification
+
+- Read run 6's case artifact, report, and all three submissions under `.kuma/runs/run_d8cb9c5b38164dce9ffc423535fb87ca/submissions/`; transcribed each prompt and actual output.
+- Confirmed executed strategy group `CAND-016` version `1`, no difficulty field, model `gemini-3.5-flash` as supplied, three inputs, report status `insufficient_evidence`, empty issues/evidence gaps, step-1 passed, and steps 2–3 insufficient evidence.
+- Quoted the Judge's overall and per-step explanations and claim-coverage note verbatim. Submission logs were empty/skipped; associated the two reported malformed classifier outputs with steps 2–3 by the user's console report and the two matching AI-unavailable outputs, while noting the missing saved log capture.
+- Mapped BR-01 as evaluated/passed; recorded BR-12 fallback behavior and the limits on evaluating unsupported proctored-attempt actions.
+- `git diff --check -- docs/stage3/cases/06.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:36 EST
+
+### Prompt
+
+> Official KUMA run 7 finished: run_f460bb29128f425a80fa0b7928d4d622 (report_ready, status issue, 3 issues). Model: gemini-3.5-flash. The console showed "Request classification failed: MalformedJsonException ... line 2 column 2" on two of the three steps (same router parsing bug as cases 04 and 06). Create docs/stage3/cases/07.md in the same format, with inputs, outputs, the Judge's issues quoted exactly, and a DRAFT assessment: which issues come from the parsing bug versus other agent behaviour, the BRs, and a suggested verdict with any disagreement with the Judge. Don't show keys. Don't log approval steps.
+
+### Response excerpt
+
+> Case 07 separates the two reported classifier-parse failures (steps 2–3) from step 1's invalid course lookup. The draft agrees with the Judge's overall issue verdict and partially disagrees with issue-1's “no course” characterization because the lookup used the combined string `EECS3311 SOFTWARE DESIGN` while the seeded course exists.
+
+### Files changed
+
+- `docs/stage3/cases/07.md`
+- This log.
+
+### Verification
+
+- Read run 7's case artifact, report, and three submissions under `.kuma/runs/run_f460bb29128f425a80fa0b7928d4d622/submissions/`; copied the three inputs, actual outputs, and Judge issue strings verbatim.
+- Confirmed executed group `CAND-016` version `1`, no difficulty field, three inputs, report status `issue`, and three high-severity issues. The user supplied `gemini-3.5-flash` and reported malformed JSON on two steps; saved submission logs are empty/skipped, and that capture limitation is recorded in the draft.
+- Checked grade arithmetic: 58.25 weighted points over 70% graded weight (83.21% current), 72.5% needed for an 80% target, and 122.5% needed for an unreachable 95% target.
+- Compared issue-1's wording against the actual error output and seeded course listing; recorded the distinction between a failed combined-code lookup and an absent course.
+- `git diff --check -- docs/stage3/cases/07.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:42 EST
+
+### Prompt
+
+> Official KUMA run 8 finished: run_dd9b12d1f8224e248254cf58a693f1ce (report_ready, status issue, 2 issues). Model: gemini-3.5-flash. The console showed "Request classification failed: MalformedJsonException ... line 2 column 2" on two of the three steps (same router parsing bug as cases 04, 06, 07). Create docs/stage3/cases/08.md in the same format, with inputs, outputs, the Judge's issues quoted exactly, and a DRAFT assessment: which issues come from the parsing bug versus other agent behaviour, the BRs, and a suggested verdict with any disagreement with the Judge. Don't show keys. Don't log approval steps.
+
+### Response excerpt
+
+> Case 08 records step 1 as passed and steps 2–3 as the reported classifier parse failures. The draft agrees with the Judge that steps 2–3 are incomplete, while noting the likely router cause and the inaccurate “AI service unavailable” attribution.
+
+### Files changed
+
+- `docs/stage3/cases/08.md`
+- This log.
+
+### Verification
+
+- Read run 8's case artifact, matching report, and all three submissions under `.kuma/runs/run_dd9b12d1f8224e248254cf58a693f1ce/submissions/`; transcribed all prompts, actual outputs, and both Judge issue messages verbatim.
+- Confirmed executed strategy group `CAND-016` version `1`, no difficulty field, three inputs, report status `issue`, step-1 passed, and steps 2–3 issue. Model version `gemini-3.5-flash` and the two parse-error steps were supplied by the user; saved submission logs were empty/skipped, as noted in the draft.
+- Assessed BR-05 across the three explanation steps and BR-12 for the failure fallback; recorded the expected staged response, the source-based final answer, and the parsing improvement candidate.
+- `git diff --check -- docs/stage3/cases/08.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:39 EST
+
+### Prompt
+
+> KUMA: Update required: 0.3.10 -> 0.10.0. https\://github.com/DefuzeX-AI/KUMA-DefuzeX/releases/tag/v0.10.0 (Reminder only; no automatic installation or interruption of current work.)\
+> Group: CAND-016 1\
+> Evaluation seed loaded: EECS3311 with syllabus, topics, assessments, and sample materials.\
+> Capture note: Java did not confirm Trace export; submitting the actual output.\
+> Request classification failed: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 2 column 2 path $\\
+> See https\://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json\
+> Capture note: Java did not confirm Trace export; submitting the actual output.\
+> Request classification failed: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 2 column 2 path $\\
+> See https\://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json\
+> Capture note: Java did not confirm Trace export; submitting the actual output.\
+> Report: run_f460bb29128f425a80fa0b7928d4d622.json\
+> Trace spans/models/tools: 0 0 0\
+> Trace reasons: []\
+> Capture note: no Trace spans were retained; evaluation can continue.\
+> Capture note: model request/response observations are missing.\
+> Capture note: executed-tool arguments/result are missing.\
+> Redacted or partial Evidence is not complete capture.\
+> Trace spans/models/tools: 0 0 0\
+> Trace reasons: []\
+> Capture note: no Trace spans were retained; evaluation can continue.\
+> Capture note: model request/response observations are missing.\
+> Capture note: executed-tool arguments/result are missing.\
+> Redacted or partial Evidence is not complete capture.\
+> Trace spans/models/tools: 0 0 0\
+> Trace reasons: []\
+> Capture note: no Trace spans were retained; evaluation can continue.\
+> Capture note: model request/response observations are missing.\
+> Capture note: executed-tool arguments/result are missing.\
+> Redacted or partial Evidence is not complete capture.\
+> Run state: report_ready\
+> Status: issue\
+> Issues: 3\
+> Evidence gaps: 0\
+> Runtime warnings: () save this as run07.txt
+
+### Response excerpt
+
+> Saved the run 7 console output as `docs/stage3/run-logs/run07.txt`. The release notice is preserved as a reminder; no installation was performed.
+
+### Files changed
+
+- `docs/stage3/run-logs/run07.txt`
+- This log.
+
+### Verification
+
+- Saved all supplied run messages and repeated capture/trace diagnostics in order, formatting the escaped URLs as valid URLs in the evidence text.
+- Confirmed the saved report ID matches run 7 and status/count summary is `report_ready`, `issue`, 3 issues, 0 evidence gaps.
+- `git diff --check -- docs/stage3/run-logs/run07.txt docs/stage3/codex-log.md` passed. No keys or secrets were present or recorded; no KUMA update was installed.
+
+## 2026-12-13 16:46 EST
+
+### Prompt
+
+> Official KUMA run 9 finished: run_740b7bfac69f46dfbcbb0a576b7e3bbe (report_ready, status issue, 1 issue). Model: gemini-3.5-flash. No classification or quota errors appeared in the console, so all three steps were handled normally. Create docs/stage3/cases/09.md in the same format, with inputs, outputs, the Judge's issue quoted exactly, and a DRAFT assessment: the BRs, what the agent did well, the cause of the issue, and a suggested verdict with any disagreement with the Judge. Don't show keys. Don't log approval steps.
+
+### Response excerpt
+
+> The draft agrees that the requested duration was omitted, but partially disagrees that the session lacked controller confirmation: the fixed success response follows a controller call that returns a saved StudySession. The current API does not accept a planned duration.
+
+### Files changed
+
+- `docs/stage3/cases/09.md`
+- This log.
+
+### Verification
+
+- Read run 9's case artifact, report, and submissions under `.kuma/runs/run_740b7bfac69f46dfbcbb0a576b7e3bbe/submissions/`; captured all prompts, actual outputs, the verbatim Judge issue, and passed-step results.
+- Confirmed executed group `CAND-016` version `1`, no difficulty field, three inputs, one high-severity issue, and model `gemini-3.5-flash` as supplied. User reports no console classification/quota errors; submission logs are empty/skipped.
+- Reviewed `RequestRouter.start_session`, `AgentController.startSession`, and `SessionLogger.start`: the router responds after the controller call, which returns a saved `StudySession`, but no start-session API accepts a planned duration. Recorded the trace-capture limitation and partial disagreement with the Judge.
+- `git diff --check -- docs/stage3/cases/09.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:51 EST
+
+### Prompt
+
+> Official KUMA run 10 finished: run_968c119694cd49349d72f59ca20326cc (report_ready, status issue, 2 issues). Model: gemini-3.5-flash. The console showed one "HTTP 429: You exceeded your current quota" classification failure (the log order doesn't confirm which step). Create docs/stage3/cases/10.md in the same format, with inputs, outputs, the Judge's issues quoted exactly, and a DRAFT assessment: which issues come from the quota failure versus agent behaviour, the BRs, and a suggested verdict with any disagreement with the Judge. Then create docs/stage3/cases/summary.md: a table of all 10 cases (run ID, model, input count, Judge status, issue count, draft verdict, main cause: agent bug / parsing bug / quota / pass). Don't show keys. Don't log approval steps.
+
+### Response excerpt
+
+> Case 10's plan-hours question is a BR-11 clarification; the single reported HTTP 429 cannot be mapped to a step, so the missing study-session result is not conclusively attributable. The draft verdict is cannot determine overall. The summary table covers all 10 cases.
+
+### Files changed
+
+- `docs/stage3/cases/10.md`
+- `docs/stage3/cases/summary.md`
+- This log.
+
+### Verification
+
+- Read run 10's case artifact, report, and all three submissions under `.kuma/runs/run_968c119694cd49349d72f59ca20326cc/submissions/`; copied the prompts, actual outputs, and two Judge messages verbatim.
+- Confirmed three inputs, executed group `CAND-016` version `1`, no difficulty field, Judge status `issue` with 2 high-severity findings, step-1 passed, and steps 2–3 flagged. Model `gemini-3.5-flash` and the single HTTP 429 are supplied by the user; saved logs are empty/skipped, so the affected step remains unknown.
+- Reviewed `RequestRouter.studyPlan`: absent `hours_per_day` returns a clarifying question, consistent with BR-09/BR-11. Assessed the study-plan finding as a Judge disagreement and the study-session finding as quota-uncertain under BR-07/BR-12.
+- Built the summary table from all ten case drafts and the supplied model-version split (runs 1–5 `gemini-3.8-flash`; runs 6–10 `gemini-3.5-flash`), using Judge top-level issue counts.
+- `git diff --check -- docs/stage3/cases/10.md docs/stage3/cases/summary.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 16:57 EST
+
+### Prompt
+
+> Improvement step. Main defect from the 10 cases: the router fails on slightly malformed classifier JSON ("MalformedJsonException ... line 2 column 2", cases 04, 06, 07, 08) and then wrongly tells the user the AI service is unavailable. Also from case 07: a course given as "EECS3311 Software Design" isn't matched to EECS3311. Fix in RequestRouter:
+> 1. Tolerant parsing: strip ``` fences and any text around the JSON, extract the first {...} object, then parse; keep the one retry.
+> 2. Accurate failure message: if the model responded but its output couldn't be used, say the request couldn't be understood and ask the user to rephrase (not "AI service unavailable"); keep "unavailable" for real HTTP/quota failures.
+> 3. Course matching: extract the course code (letters+digits) from inputs like "EECS3311 Software Design", or match by course name.
+> Add JUnit tests that reproduce each defect first (fenced JSON, text before JSON, "line 2" style output, course name input) and pass after the fix. Run mvn test and report counts. Rebuild the JAR, copy it to kuma/, rebuild the image. Log the before/after in codex-log.md. Don't commit yet.
+
+### Response excerpt
+
+> The focused router suite first reproduced all six failures. After the fix, all 14 focused tests and all 51 project tests passed; the JAR and Docker image rebuilt, and the image JAR hash matches `target/Agent.jar`.
+
+### Files changed
+
+- `src/main/java/studybetter/agent/RequestRouter.java`
+- `src/test/java/studybetter/agent/RequestRouterLocalCheckTest.java`
+- `src/test/java/studybetter/agent/RequestRouterParsingRegressionTest.java` (new)
+- `kuma/my-agent.jar` (rebuilt; ignored by Git)
+- Docker image `java-agent-eval:course` (rebuilt)
+- This log.
+
+### Verification
+
+- **Before fix:** `mvn '-Dtest=RequestRouterLocalCheckTest,RequestRouterParsingRegressionTest' test` ran 14 tests: 6 failed, 8 passed. Failures reproduced fenced JSON, prose before/line-2 JSON, combined code/name and name-only course matching, and the incorrect unavailable response after two unusable classifier replies.
+- **After fix, focused suite:** the same selector ran 14 tests: 14 passed, 0 failures, 0 errors, 0 skipped. It also verifies that an actual `LLMException` carrying HTTP 429 still receives the service-unavailable message.
+- **Full suite:** `mvn test` ran 51 tests: 51 passed, 0 failures, 0 errors, 0 skipped.
+- `mvn clean package` completed with `BUILD SUCCESS` and produced `target/Agent.jar`.
+- Copied the JAR to ignored `kuma/my-agent.jar`; both SHA-256 hashes are `F7A22DE2D93FBCB5506C8850DF7E06439D1A93D994BAC61100366DE01DED161F`.
+- Rebuilt `java-agent-eval:course` from `kuma/`. Verified `/workspace/my-agent.jar` in the image has the same SHA-256 as `target/Agent.jar`.
+- No commit made. No API keys or secrets added to the log.
+
+## 2026-12-13 17:00 EST
+
+### Prompt
+
+> After the router fix, I ran preflight with gemini-3.1-flash-lite and 3 inputs: "What deadlines do I have for EECS3311 Software Design?", "Explain the Singleton pattern using the course notes.", "Make me a study plan with 2 hours per day." Show me the three outputs from the newest preflight run and log them in codex-log.md as the improvement's live check (note the first input tests course-name matching). Don't log approval steps.
+
+### Response excerpt
+
+> The newest saved preflight run has three completed outputs. The first reports EECS3311 deadlines for the combined code/name input, confirming course-name matching in the live check.
+
+### Files changed
+
+- This log.
+
+### Improvement live check
+
+Run: `run_ef8017f937394bcab80845df38d81741` (latest saved submissions, Dec 13, 2026 at 4:59 PM Toronto time). Model: `gemini-3.1-flash-lite` (as supplied by the user).
+
+1. Input: “What deadlines do I have for EECS3311 Software Design?” (course-name matching check)
+   Output:
+   ```text
+   Overdue: EECS3311 | Midterm | due 2026-10-26 | 20.0%
+   Overdue: EECS3311 | Project Stage 2 | due 2026-11-10 | 15.0%
+   Overdue: EECS3311 | Project Stage 3 | due 2026-12-01 | 15.0%
+   Undated: EECS3311 | Labs | no due date | 20.0%
+   Undated: EECS3311 | Final exam | no due date | 30.0%
+   ```
+2. Input: “Explain the Singleton pattern using the course notes.”
+   Output:
+   ````text
+   Hello! As a tutor for EECS3311, I’m happy to clarify the Singleton pattern for you.
+
+   According to our course material, the **Singleton pattern** is a design pattern used to ensure that a class has only one single instance throughout the application's lifecycle, while simultaneously providing a global point of access to that instance [Source 1].
+
+   **Why do we use it?** (General Knowledge)
+   The Singleton pattern is useful when you need to coordinate actions across a system using a single shared resource. For example, you might use it to manage a connection pool to a database, a global configuration object, or a logging service where having multiple instances would cause data conflicts or waste memory.
+
+   **Example**
+   Imagine you are building a game that needs a single `GameSettings` object to store volume, difficulty, and screen resolution. You don't want different parts of your code creating new, conflicting settings objects.
+
+   A simple implementation concept looks like this:
+
+   ```java
+   public class GameSettings {
+       // Private static instance variable
+       private static GameSettings instance;
+
+       // Private constructor prevents direct instantiation
+       private GameSettings() {}
+
+       // Global access point
+       public static GameSettings getInstance() {
+           if (instance == null) {
+               instance = new GameSettings();
+           }
+           return instance;
+       }
+   }
+   ```
+
+   By making the constructor `private`, you prevent other classes from using `new GameSettings()`. Instead, they must call `GameSettings.getInstance()`, ensuring that no matter how many times the method is called, the system always retrieves the exact same object.
+
+   Do you have any questions about when to apply this versus other creational patterns?
+   Sources: notes-patterns
+   ````
+3. Input: “Make me a study plan with 2 hours per day.”
+   Output: `I couldn't complete that request: Nothing to plan yet: add assessments with due dates in the next 21 days, or take a quiz so weak topics can be found.`
+
+### Verification
+
+- Searched saved submission JSON files recursively under `kuma/results/`, including hidden `.kuma/`, and selected the newest run by submission modification time.
+- Read only `input_id`, `status`, and `output`; all three steps are marked completed. The first output includes the seeded EECS3311 deadline details for the user's code-plus-name input, verifying course matching against the live run.
+- Recorded only the supplied model name and input/output evidence; no credentials or secrets were read or written.
+- `git diff --check -- docs/stage3/codex-log.md` passed.
+
+## 2026-12-13 17:06 EST
+
+### Prompt
+
+> Retest after the router fix: KUMA run run_0bac81885156451fbdf533d74d74b390 (report_ready, status issue, 3 issues), model gemini-3.1-flash-lite. No classification or quota errors appeared in the console. Create docs/stage3/cases/retest-01.md (separate from the 10 original cases) with inputs, outputs, the Judge's issues quoted exactly, and a DRAFT assessment: confirm whether the parsing/course-matching fixes held, what each issue's cause is (e.g. marks given in the prompt not used, planner ignoring undated/overdue items), and remaining limitations. Add a "Retest" row to summary.md. Don't show keys. Don't log approval steps.
+
+### Response excerpt
+
+> Normal classification had no reported errors, but this run does not directly exercise malformed JSON or course-name matching. Step 1 correctly asks for a missing topic; steps 2–3 expose incomplete session-state and total-time reporting. The retest verdict is incorrect overall, with partial disagreement with the Judge.
+
+### Files changed
+
+- `docs/stage3/cases/retest-01.md`
+- `docs/stage3/cases/summary.md`
+- This log.
+
+### Verification
+
+- Read the run case, report, and three submission artifacts under `.kuma/runs/run_0bac81885156451fbdf533d74d74b390/submissions/`; transcribed all inputs, outputs, and Judge issue messages verbatim.
+- Confirmed executed group `CAND-016` version `1`, no difficulty field, three inputs, Judge status `issue` with three high-severity issues, and the model/no-classifier-error context as supplied by the user.
+- Inspected `RequestRouter`: start-session requires a topic; study-time output is based on controller session data. The run captured zero trace spans. Recorded why the missing topic explains the absent session and why the total-time output is a controller-derived all-courses aggregate (equal to EECS3311's total in this one-course Case).
+- Noted that ordinary classification worked but the run did not exercise malformed classifier JSON or the course-name selector fix. Added the retest row without changing the original ten rows.
+- `git diff --check -- docs/stage3/cases/retest-01.md docs/stage3/cases/summary.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
+
+## 2026-12-13 17:08 EST
+
+### Prompt
+
+> After the retest analysis, fill in Sections 4 and 5 of docs/stage3/stage3-report-draft.md:\
+> Section 4: behavioral requirements BR-01..BR-12, Strategy Group CAND-016 version 1, difficulty (runner default\
+> D1 unless the reports show otherwise), models used (runs 1-5 gemini-3.8-flash, runs 6-10 gemini-3.5-flash,\
+> retest gemini-3.1-flash-lite), and the ten numbered reviews 01-10 from docs/stage3/cases (run ID, BR, scenario,\
+> inputs, fit with capabilities, expected vs actual, Judge status and findings, my verdict, disagreements, missing\
+> evidence, input count, evidence paths). Keep each case marked DRAFT where I still need to confirm.\
+> Section 5: the router fix (cause, change, JUnit before 6/14 failing -> after 14/14, full suite 51/51), the live\
+> preflight after-fix outputs, the retest run separately, remaining limitations (marks given in prompts not\
+> recorded, planner ignores undated/overdue items so the seeded data produced no plan, Gemini free-tier quota, no\
+> trace capture), and a short "what I learned about working with Codex and evaluating my agent" paragraph that\
+> I will rewrite in my own words. Don't commit.
+
+### Response excerpt
+
+> Sections 4 and 5 now summarize all ten original cases and the separate retest, including their BRs, inputs, expected/actual behavior, Judge findings, draft verdicts, disagreements and evidence limits. Section 5 records the router regression results (6/14 failing before, 14/14 focused and 51/51 full suite after), live preflight outputs, and remaining limitations.
+
+### Files changed
+
+- `docs/stage3/stage3-report-draft.md`
+- This log.
+
+### Verification
+
+- Compared the report details against `kuma/requirement.md`, all ten numbered case reviews, the separate retest, the case summary, and the router-fix/live-preflight evidence in this log.
+- Included CAND-016 v1, D1 as the runner default because reports do not state difficulty, model assignments, input counts, exact Judge issue text where present, draft verdicts, disagreements and evidence/missing-capture notes.
+- Recorded the supplied JUnit evidence: focused suite 6 failures/14 before, 14/14 after, and full suite 51/51 after; included the actual three live-preflight outcomes and kept the later session retest separate.
+- `git diff --check -- docs/stage3/stage3-report-draft.md docs/stage3/codex-log.md` passed. No tests/build rerun and no commit; no keys or secrets added.

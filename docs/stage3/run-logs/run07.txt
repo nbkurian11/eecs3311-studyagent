@@ -1,0 +1,34 @@
+KUMA: Update required: 0.3.10 -> 0.10.0. https://github.com/DefuzeX-AI/KUMA-DefuzeX/releases/tag/v0.10.0 (Reminder only; no automatic installation or interruption of current work.)
+Group: CAND-016 1
+Evaluation seed loaded: EECS3311 with syllabus, topics, assessments, and sample materials.
+Capture note: Java did not confirm Trace export; submitting the actual output.
+Request classification failed: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 2 column 2 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+Capture note: Java did not confirm Trace export; submitting the actual output.
+Request classification failed: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 2 column 2 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+Capture note: Java did not confirm Trace export; submitting the actual output.
+Report: run_f460bb29128f425a80fa0b7928d4d622.json
+Trace spans/models/tools: 0 0 0
+Trace reasons: []
+Capture note: no Trace spans were retained; evaluation can continue.
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 0 0 0
+Trace reasons: []
+Capture note: no Trace spans were retained; evaluation can continue.
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 0 0 0
+Trace reasons: []
+Capture note: no Trace spans were retained; evaluation can continue.
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Run state: report_ready
+Status: issue
+Issues: 3
+Evidence gaps: 0
+Runtime warnings: ()
