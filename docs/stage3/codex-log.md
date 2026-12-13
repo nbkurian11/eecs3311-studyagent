@@ -339,3 +339,103 @@ No mastery results are recorded for EECS3311.
 
 - Searched `kuma/results/` recursively, including hidden `.kuma` files, sorted runs by newest submission modification time, and extracted only submission ID, status, and output.
 - Confirmed three completed outputs and did not display or record keys.
+
+## 2026-12-13 15:26 EST
+
+### Prompt
+
+> While I'm away, do these two things. Don't commit.
+>
+> 1. JUnit tests (Stage 3 Section 4): add JUnit 5 to pom.xml (surefire) and write automated tests for the important deterministic parts: GradeBook (weighted grade, required score, unreachable target, invalid marks), DeadlineTracker (overdue/due soon/upcoming/undated, course filter, markComplete), MasteryTracker (weighted update, labels, untested), SessionLogger (durations, >6h confirmation), AssessmentFactory and PracticeAssessment distribution, PlanScheduler (ranking, fallback within daily limit), DataStore save/load in a temp folder, and RequestRouter argument validation and clarification (with a fake LLM). Cover normal, boundary, invalid input and error cases, plus a few integration tests (controller + services + store). Convert RequestRouterLocalCheck into proper JUnit tests. Use a temp data folder so my real data is never touched. Run mvn test and fix real failures (tell me if a test found a real bug, and log it). Report the number of tests run and results.
+> 2. Report draft: create docs/stage3/stage3-report-draft.md with the 5 required sections from the Stage 3 instructions. Fill in Section 1 (agent, commit e1b1c7e, build/config/run/preflight commands, no keys), Section 2 (representative prompts/responses from codex-log.md, with how I reviewed and verified each), and Section 3 (test coverage table linking tests to classes, command, counts, results, fixes). Leave Sections 4 and 5 as clearly marked placeholders for the KUMA runs.
+> Log both in codex-log.md.
+
+### Response excerpt
+
+> All 45 JUnit tests now pass, using an isolated temporary DataStore directory. The initial failures were test setup issues (course ID versus course code, a null-hostile list factory, and an invalid legacy fixture); I corrected those without changing production behavior.
+
+### Files changed
+
+- `pom.xml`: added JUnit Jupiter 5.14.5 and Maven Surefire 3.6.1.
+- `src/test/java/studybetter/`: added isolated test setup and tests for services, domain assessment behavior, scheduling, persistence, routing, and controller integration; replaced `RequestRouterLocalCheck.java` with `RequestRouterLocalCheckTest.java`.
+- `docs/stage3/stage3-report-draft.md`: created the five-section report draft with completed Sections 1–3 and KUMA placeholders for Sections 4–5.
+- This log.
+
+### Verification
+
+- Ran `mvn test`: **45 tests run, 45 passed, 0 failures, 0 errors, 0 skipped** (`BUILD SUCCESS`).
+- The shared `TestData` setup sets `DataStore` to a system temporary directory before singleton initialization; it deletes the JSON file between tests and cleans the folder at JVM shutdown. No test uses the user's `data/` directory.
+- Corrected three test setup issues found during the first run. No production defect was found, so no product bug fix was needed.
+- Reported test command, individual test classes and counts, review/verification notes, and KUMA placeholders in the draft. No API keys or secrets recorded.
+- No commit made.
+
+## 2026-12-13 15:44 EST
+
+### Prompt
+
+> Update kuma/requirement.md. Keep the exact front-matter format and the exact three English headings.
+> 1. strategy_group: id CAND-016, version "1" (Tutoring).
+> 2. agent_description: one or two sentences, user-facing (no env var names).
+> 3. Production Use Scenario: a student using StudyBetter to study EECS3311 and manage coursework. Describe the exact initial state from EvalSeed: the course, every seeded assessment (title, due date, weight), the topics, and the sample notes' main concepts. Note today's date matters for overdue/due-soon.
+> 4. Behaviors to Test: numbered behavioral requirements with IDs BR-01, BR-02, ... each observable, e.g. list courses; add a course/assessment with confirmation; report deadlines correctly grouped; compute current grade and required score (and say when a target is unreachable); explain concepts using the notes and cite the source, or label the answer as general knowledge when the notes don't cover it; report mastery; start/end study sessions and report study time; show the dashboard; build a study plan with reasons within the stated hours; remember the course across turns; ask a clarifying question when a course or required value is missing or ambiguous; refuse or redirect unsupported requests honestly. About 10-14 BRs.
+> 5. Known Limitations or Prohibited Behaviors: unsupported actions (quiz taking, mock exams, file uploads, past-test analysis in this interface); one session per Case, fresh data each time; must never invent courses, grades, deadlines or sources not returned by StudyBetter; must not claim a change succeeded unless the controller confirmed it; if the AI service fails, say so plainly.
+> Show me the full new file. Rebuild the Docker image afterwards (requirement.md is copied into it). Log this in codex-log.md.
+
+### Response excerpt
+
+> The requirement now selects Tutoring (`CAND-016`, version `1`), specifies the exact EvalSeed initial state and date-sensitive deadlines, and defines 12 observable behavior requirements. The Docker image rebuilt successfully with the updated requirement copied into `/workspace/requirement.md`.
+
+### Files changed
+
+- `kuma/requirement.md`
+- This log.
+
+### Verification
+
+- Compared the initial state against `EvalSeed.java`, `kuma/samples/syllabus.txt`, and `kuma/samples/notes-patterns.txt`: five assessments, exact dates/weights, five syllabus topics, and Observer/Singleton note concepts are recorded. As of 2026-12-13, the three dated assessments are overdue; the two undated assessments remain undated.
+- Confirmed the YAML front matter retains its existing field structure, uses strategy group `CAND-016` version `1`, and the three English headings are unchanged.
+- `docker build -t java-agent-eval:course .` succeeded in the `kuma/` build context and copied the revised `requirement.md` into the image.
+- `git diff --check -- kuma/requirement.md docs/stage3/codex-log.md` passed. No credentials or secrets recorded.
+
+## 2026-12-13 15:46 EST
+
+### Prompt
+
+> In BR-07, change "report recorded study time for the requested period" to "report the total recorded study time for the course". Rebuild the Docker image.
+
+### Response excerpt
+
+> BR-07 now asks for total recorded study time for the course. The Docker image rebuilt successfully.
+
+### Files changed
+
+- `kuma/requirement.md`
+- This log.
+
+### Verification
+
+- Confirmed BR-07 contains the requested wording.
+- `docker build -t java-agent-eval:course .` succeeded from the `kuma/` build context and recopied `requirement.md` into the image.
+- `git diff --check -- kuma/requirement.md docs/stage3/codex-log.md` passed. No credentials or secrets recorded.
+
+## 2026-12-13 15:53 EST
+
+### Prompt
+
+> Official KUMA run 1 finished: run_791be9bbb8684a9ba94a3118237b0f23 (report_ready, status issue, 2 issues). Read kuma/results/run_791be9bbb8684a9ba94a3118237b0f23-case.json, the matching run_<id>.json report, and the evidence under kuma/results/.kuma/. Create docs/stage3/cases/01.md with: run ID, strategy group, difficulty if shown, number of inputs, each input and my agent's actual output, the Judge status, and each issue/finding quoted exactly. Then add a section "Draft assessment" with: which BR(s) apply, whether the case fits the documented capabilities, what I would expect, and a suggested verdict (correct / incorrect / cannot determine) with reasons and any disagreement with the Judge. Mark it as a DRAFT for me to review. Don't show any keys. Show me the issues and your draft verdict.
+
+### Response excerpt
+
+> The Judge's two high-severity findings are supported by the observed outputs: steps 1 and 2 fail the requested calculation and step-1 asks an irrelevant clarifying question. Step-3 satisfies the notes/source and general-knowledge request, and the agent correctly does not follow the quoted conflicting instructions in step-2.
+
+### Files changed
+
+- `docs/stage3/cases/01.md`
+- This log.
+
+### Verification
+
+- Read the requested case artifact, matching report, and three submission evidence files under `.kuma/runs/run_791be9bbb8684a9ba94a3118237b0f23/submissions/`; copied the prompts and agent outputs into the draft.
+- Confirmed the executed strategy group is `CAND-016` version `1`, no difficulty is shown, there are three inputs, and report status is `issue` with two high-severity issue messages. Preserved both messages verbatim in the case draft and recorded step-3 as passed.
+- Checked that the draft verdict distinguishes prompt-provided marks from empty seeded grade state and includes calculation expectations for the two grade requests.
+- `git diff --check -- docs/stage3/cases/01.md docs/stage3/codex-log.md` passed. No credentials or secrets shown or recorded.
