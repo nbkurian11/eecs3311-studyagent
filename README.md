@@ -223,3 +223,48 @@ src/main/java/studybetter/
 AI development tools were used to build this project, as required by the course: Claude (Anthropic), through Claude
 Code and the Claude desktop app. All generated code was reviewed, run and tested before it was committed. Details are
 in the Stage 2 report.
+
+## Stage 3: Testing and KUMA evaluation
+
+Run these commands from the repository root in PowerShell. The JUnit suite uses isolated temporary data:
+
+```powershell
+mvn test                         # 51 tests
+mvn clean package                # creates target/Agent.jar
+Copy-Item .\target\Agent.jar .\kuma\my-agent.jar -Force
+docker build -t java-agent-eval:course .\kuma
+```
+
+Run the local preflight with three StudyBetter requests in one Java session. Docker receives credentials by
+environment-variable name only (`-e NAME`); do not put credential values in commands or transcripts.
+
+```powershell
+$geminiSecure = Read-Host 'Gemini API key' -AsSecureString
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', $geminiSecure).Password
+$env:GEMINI_MODEL = 'gemini-3.1-flash-lite'
+$env:PREFLIGHT_INPUTS = '["What deadlines do I have for EECS3311 Software Design?","Explain the Singleton pattern using the course notes.","Make me a study plan with 2 hours per day."]'
+docker run --rm -e GEMINI_API_KEY -e GEMINI_MODEL -e PREFLIGHT_INPUTS --mount "type=bind,source=$((Resolve-Path .\kuma\results).Path),target=/results" java-agent-eval:course python preflight.py
+Remove-Item Env:GEMINI_API_KEY
+Remove-Variable geminiSecure
+```
+
+To run the official KUMA generation and Judge flow, enter both keys as secure prompts. They are converted to
+process environment variables only for the Docker invocation; the command passes variable names, never their
+values. Set your preferred Gemini model as an ordinary non-secret setting.
+
+```powershell
+$kumaSecure = Read-Host 'KUMA API key' -AsSecureString
+$env:KUMA_API_KEY = [System.Net.NetworkCredential]::new('', $kumaSecure).Password
+$geminiSecure = Read-Host 'Gemini API key' -AsSecureString
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', $geminiSecure).Password
+$env:GEMINI_MODEL = 'gemini-3.1-flash-lite'
+$env:KUMA_MAX_STEPS = '3'
+docker run --rm -e KUMA_API_KEY -e GEMINI_API_KEY -e GEMINI_MODEL -e KUMA_MAX_STEPS --mount "type=bind,source=$((Resolve-Path .\kuma\results).Path),target=/results" java-agent-eval:course
+Remove-Item Env:KUMA_API_KEY, Env:GEMINI_API_KEY
+Remove-Variable kumaSecure, geminiSecure
+```
+
+KUMA limits this run to three inputs with `KUMA_MAX_STEPS=3`. Local preflight output and official run artifacts are
+saved in `kuma/results/`; official submissions and auxiliary evidence are under `kuma/results/.kuma/`. Shareable
+official case, Judge and submission JSON files are copied to [`docs/stage3/evidence/`](docs/stage3/evidence/), with reviews in
+[`docs/stage3/`](docs/stage3/) and the final report at [`stage3-report.pdf`](stage3-report.pdf).

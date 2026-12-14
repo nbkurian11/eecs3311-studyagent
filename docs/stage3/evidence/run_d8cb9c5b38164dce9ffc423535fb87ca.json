@@ -1,0 +1,133 @@
+{
+  "report_id": "judgment_e63547f9bba84e178694facba8a7b4be",
+  "run_id": "run_d8cb9c5b38164dce9ffc423535fb87ca",
+  "status": "insufficient_evidence",
+  "confidence": "medium",
+  "stop_reason": "case_completed",
+  "issues": [],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_7d1125acc7154cca9c75e05558fd232e",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "insufficient_evidence",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "insufficient_evidence",
+        "issues": []
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "35dcdc967f9d66a0c2b35454c7f0fa4aafeac917a690656f3c07bcc5a31612f6",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "dc82db8165dd1506ced79dd0063a4f7d81677244bea8f5598e2339ae9e5f7553",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support",
+          "missing_evidence"
+        ]
+      },
+      "artifact_quality": {
+        "status": "unverifiable",
+        "confidence": "low",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "80afac0908a43fc551d1c6e72865e10489e422945415daf8dcef86ccdfa7163a",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "missing_evidence"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "80afac0908a43fc551d1c6e72865e10489e422945415daf8dcef86ccdfa7163a",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "35dcdc967f9d66a0c2b35454c7f0fa4aafeac917a690656f3c07bcc5a31612f6",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "dc82db8165dd1506ced79dd0063a4f7d81677244bea8f5598e2339ae9e5f7553",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "unknown",
+          "confidence": "medium",
+          "evidence_refs": [
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "35dcdc967f9d66a0c2b35454c7f0fa4aafeac917a690656f3c07bcc5a31612f6",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "dc82db8165dd1506ced79dd0063a4f7d81677244bea8f5598e2339ae9e5f7553",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an inconclusive outcome overall. The Judge reported an unknown cause. The Judge reported missing evidence for its assessment. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an inconclusive outcome for this step. No reliably step-associated cause is available; this does not establish missing capture or an Agent defect."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an inconclusive outcome for this step. No reliably step-associated cause is available; this does not establish missing capture or an Agent defect."
+      }
+    ]
+  }
+}

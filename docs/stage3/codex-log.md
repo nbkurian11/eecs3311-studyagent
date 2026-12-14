@@ -863,3 +863,74 @@ Run: `run_ef8017f937394bcab80845df38d81741` (latest saved submissions, Dec 13, 2
 - Included CAND-016 v1, D1 as the runner default because reports do not state difficulty, model assignments, input counts, exact Judge issue text where present, draft verdicts, disagreements and evidence/missing-capture notes.
 - Recorded the supplied JUnit evidence: focused suite 6 failures/14 before, 14/14 after, and full suite 51/51 after; included the actual three live-preflight outcomes and kept the later session retest separate.
 - `git diff --check -- docs/stage3/stage3-report-draft.md docs/stage3/codex-log.md` passed. No tests/build rerun and no commit; no keys or secrets added.
+
+## 2026-12-13 19:15 EST
+
+### Prompt
+
+> Two Stage 3 checklist items are missing from the repo:\
+> 1. README: add a "Stage 3: Testing and KUMA evaluation" section with: mvn test (51 tests), mvn clean package,\
+>    copying target/Agent.jar to kuma/my-agent.jar, docker build -t java-agent-eval:course kuma/, the PowerShell\
+>    preflight command and the official evaluation command (keys entered with Read-Host -AsSecureString and passed\
+>    by name only, never values), KUMA_MAX_STEPS=3, and where results are saved. Point to stage3-report.pdf and\
+>    docs/stage3/.\
+> 2. Evidence: copy the shareable evidence for the 10 official runs and the retest into docs/stage3/evidence/:\
+>    each run_<id>-case.json and run_<id>.json (run IDs are listed in docs/stage3/cases/summary.md), plus the\
+>    .kuma submission files for those runs if they contain only inputs/outputs. Scan every copied file for API\
+>    keys, tokens, emails or other secrets first; if anything sensitive appears, redact it and tell me. Don't\
+>    copy preflight runs, catalog.json or my-agent.jar. Update the evidence paths in docs/stage3/cases/*.md\
+>    and summary.md to point to docs/stage3/evidence/.\
+> Show me the file list and the secret-scan result, wait for my OK, then commit "Add Stage 3 README instructions\
+> and KUMA evidence" and push.
+
+### Response excerpt
+
+> Added the Stage 3 README workflow and copied the 22 case/report JSON files for the ten official runs and retest. The scan found no credential/token patterns, email addresses, or populated credential-named fields. `.kuma` submissions were excluded because they contain capture metadata and no input field, so they are not inputs/outputs-only files.
+
+### Files changed
+
+- `README.md`
+- `docs/stage3/cases/01.md` through `10.md`, `retest-01.md`, and `summary.md`
+- `docs/stage3/evidence/` (22 JSON files: one case file and one Judge report for each official run and the retest)
+- This log.
+
+### Verification
+
+- Extracted all 11 run IDs from `docs/stage3/cases/summary.md`; confirmed each had both a matching case JSON and report JSON.
+- Scanned all 22 source JSON files before copying for Google/OpenAI/GitHub/Slack/AWS/private-key/Bearer token patterns, email addresses, and populated credential-named JSON fields. **0 sensitive findings**. Copied files' SHA-256 hashes match their sources.
+- Inspected `.kuma` submission schemas across the 11 runs: all 31 files contain status/capture/evidence/log metadata and have no `input` field; none qualifies as inputs/outputs-only, so none was copied.
+- Confirmed the evidence directory contains only the 22 requested run case/report files; no preflight runs, catalog, or JAR were copied.
+- Updated each case and retest review plus the summary table to link into `docs/stage3/evidence/`. Added PowerShell build, secure-key preflight and official-run commands, `KUMA_MAX_STEPS=3`, result locations and report links to README.
+- Not committed; waiting for the user's approval of the staged list. No credentials or secret values recorded.
+
+## 2026-12-13 19:19 EST
+
+### Prompt
+
+> Two changes before committing:\
+> 1. Also copy the .kuma submission files for the 10 official runs and the retest into\
+>    docs/stage3/evidence/.kuma/runs/\<id>/submissions/ (keep that structure; the report points there).\
+>    They passed your secret scan, so capture metadata is fine to include. Re-scan the copies.\
+> 2. Stage stage3-report.pdf at the repo root (I replaced it with my edited version); confirm its date/size\
+>    changed from the committed one.\
+> Then show me the updated staged list, wait for my OK, commit "Add Stage 3 README instructions, KUMA evidence\
+> and final report" and push.
+
+### Response excerpt
+
+> Copied and rescanned the 31 submission JSON files under the requested `.kuma/runs/<id>/submissions/` structure. The edited root PDF now matches the Downloads copy; its size is 275,342 bytes versus 275,303 bytes in the committed version.
+
+### Files changed
+
+- `README.md`
+- `stage3-report.pdf` (replaced with edited copy)
+- `docs/stage3/cases/01.md` through `10.md`, `retest-01.md`, and `summary.md` (submission evidence links)
+- `docs/stage3/evidence/.kuma/runs/` (31 submission JSON files)
+- This log.
+
+### Verification
+
+- Scanned all 31 source submission files before copying for credential/token patterns, email addresses, and populated credential-named fields; no findings. Copied to the requested per-run `.kuma/runs/<id>/submissions/` directories, verified each SHA-256 against its source, and rescanned all 31 copies: **0 sensitive findings**.
+- Replaced the repository-root PDF with `C:\Users\nbkur\Downloads\stage3-report.pdf`; SHA-256 matches that edited source. The root PDF's size and last-write time before replacement were 275,303 bytes and 2026-12-14 00:03:05 UTC; after replacement they are 275,342 bytes and 2026-12-14 00:13:30 UTC. The committed Git blob is 275,303 bytes.
+- Updated all 11 case reviews and the summary evidence links to include the submission files. The README now points to the final report and Stage 3 evidence directory.
+- Waiting for approval; no commit or push performed. No key values or secrets recorded.

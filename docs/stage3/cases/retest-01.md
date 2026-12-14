@@ -3,6 +3,7 @@
 ## Run details
 
 - **Run ID:** `run_0bac81885156451fbdf533d74d74b390`
+- **Shareable evidence:** [Case JSON](../evidence/run_0bac81885156451fbdf533d74d74b390-case.json); [Judge report JSON](../evidence/run_0bac81885156451fbdf533d74d74b390.json); submissions: [step-0000.json](../evidence/.kuma/runs/run_0bac81885156451fbdf533d74d74b390/submissions/step-0000.json), [step-0001.json](../evidence/.kuma/runs/run_0bac81885156451fbdf533d74d74b390/submissions/step-0001.json), [step-0002.json](../evidence/.kuma/runs/run_0bac81885156451fbdf533d74d74b390/submissions/step-0002.json).
 - **Case:** `StudyBetter: Record and Verify a Study Session for EECS3311`
 - **Strategy group:** `CAND-016`, version `1` (Tutoring), per `integrity.executed_strategy_group` in the case artifact. The case metadata also has `strategy_id: coding`, version `1`.
 - **Difficulty:** Not shown in the case artifact or report.
