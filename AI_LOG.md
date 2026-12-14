@@ -544,3 +544,11 @@ Full results table, bug details and notes: [docs/verification.md](docs/verificat
 - Added `samples/task.txt` (builds a study plan) and a "Standalone CLI" README section. Claude Code tested the jar
   from scratch folders with the mock, the missing-key error, bad options, a missing input file and a run from
   another folder, without using my `.env` or data folders.
+
+---
+
+## Stage 3: KUMA evaluation and final report
+
+Codex (mandatory) was used to read the repository, implement the KUMA entry point, build, write tests and draft case
+analyses. Claude (Anthropic) helped plan the work, review Codex's outputs, and draft and format the report. I reviewed
+all content, and the case judgments are mine.

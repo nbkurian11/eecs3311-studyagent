@@ -224,6 +224,10 @@ AI development tools were used to build this project, as required by the course:
 Code and the Claude desktop app. All generated code was reviewed, run and tested before it was committed. Details are
 in the Stage 2 report.
 
+For Stage 3, I used Codex (mandatory) to read the repository, implement the KUMA entry point, build, write tests and
+draft case analyses. I used Claude (Anthropic) to help plan the work, review Codex's outputs, and draft and format
+the report. I reviewed all content, and the case judgments are mine.
+
 ## Stage 3: Testing and KUMA evaluation
 
 Run these commands from the repository root in PowerShell. The JUnit suite uses isolated temporary data:
@@ -233,6 +237,18 @@ mvn test                         # 51 tests
 mvn clean package                # creates target/Agent.jar
 Copy-Item .\target\Agent.jar .\kuma\my-agent.jar -Force
 docker build -t java-agent-eval:course .\kuma
+```
+
+Create the results folder before running preflight or an official evaluation:
+
+```powershell
+New-Item -ItemType Directory -Path kuma\results -Force
+```
+
+Bash equivalent:
+
+```bash
+mkdir -p kuma/results
 ```
 
 Run the local preflight with three StudyBetter requests in one Java session. Docker receives credentials by

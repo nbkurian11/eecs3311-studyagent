@@ -934,3 +934,67 @@ Run: `run_ef8017f937394bcab80845df38d81741` (latest saved submissions, Dec 13, 2
 - Replaced the repository-root PDF with `C:\Users\nbkur\Downloads\stage3-report.pdf`; SHA-256 matches that edited source. The root PDF's size and last-write time before replacement were 275,303 bytes and 2026-12-14 00:03:05 UTC; after replacement they are 275,342 bytes and 2026-12-14 00:13:30 UTC. The committed Git blob is 275,303 bytes.
 - Updated all 11 case reviews and the summary evidence links to include the submission files. The README now points to the final report and Stage 3 evidence directory.
 - Waiting for approval; no commit or push performed. No key values or secrets recorded.
+
+## 2026-12-13 19:41 EST
+
+### Prompt
+
+> Final cleanup before the deadline. Show me the staged list and wait for my OK before committing.\
+> 1. docs/stage3/cases/01-10.md, retest-01.md and summary.md: remove every "DRAFT" / "DRAFT FOR REVIEW" label\
+>    and "Draft only - review and revise" notes. Rewrite in first person ("I observed", not "the user reports").\
+>    Make each case's final verdict match my report (stage3-report.pdf Section 4), including my Case 09 design\
+>    explanation (StudyBetter tracks study time rather than setting a fixed session length). Add a note at the\
+>    top of summary.md that stage3-report.pdf contains the final judgments.\
+> 2. README: in the Stage 3 section, add New-Item -ItemType Directory -Path kuma\results -Force before the\
+>    preflight/evaluation commands, and a Bash equivalent (mkdir -p kuma/results).\
+> 3. README and AI_LOG.md: add a short Stage 3 AI-use note: Codex (mandatory) was used to read the repo,\
+>    implement the KUMA entry point, build, write tests and draft case analyses; Claude (Anthropic) was used to\
+>    help plan the work, review Codex's outputs, and draft and format the report; I reviewed all content and the\
+>    case judgments are mine.\
+> 4. Create docs/stage3/run-logs/run01.txt ... run10.txt and retest.txt from the console output I'll paste next\
+>    (keep run07.txt). Check for keys first.\
+> Commit "Finalize Stage 3 case files, README and AI-use disclosure" and push.
+
+### Response excerpt
+
+> Removed the draft labels, aligned the numbered verdicts with Section 4 of the final report, and documented the Case 09 design explanation. Updated the README and AI log; console transcript files remain pending the output I will provide.
+
+### Files changed so far
+
+- `README.md`
+- `AI_LOG.md`
+- `docs/stage3/cases/01.md` through `10.md`, `retest-01.md`, and `summary.md`
+- This log.
+
+### Verification so far
+
+- Rendered and inspected report pages 5–11. Matched Cases 01–10 against the Section 4 verdicts, including Case 09's intended elapsed-time tracking design; marked the separate retest as a Section 5 assessment.
+- Removed `DRAFT`/`DRAFT FOR REVIEW`, “Draft only” notes, and draft assessment labels from the case files and summary. Changed attribution in case analyses to first person where console observations are described.
+- README contains PowerShell and Bash results-folder commands before preflight/evaluation; README and `AI_LOG.md` contain the requested Stage 3 tool-use note.
+- The user has not yet pasted console output for run-logs; no log files were created, no files staged, and no commit/push performed.
+
+## 2026-12-13 19:45 EST
+
+### Prompt
+
+> I saved stage3-console-logs.txt in the repo root. Split it into docs/stage3/run-logs/run01.txt ... run10.txt\
+> and retest.txt using the "===== runXX" headers (keep the existing run07.txt unchanged; skip that section).\
+> Scan for secrets first. Don't commit stage3-console-logs.txt itself; delete it after splitting.\
+> Also include the updated stage3-report.pdf at the repo root. Show me the complete staged list, wait for my\
+> OK, then commit "Finalize Stage 3 case files, README, AI-use note and console logs" and push.
+
+### Response excerpt
+
+> The updated report PDF is now at the repository root and matches the Downloads copy. I could not split or scan the requested console logs because `stage3-console-logs.txt` is not present in the repository root or Downloads.
+
+### Files changed so far
+
+- `stage3-report.pdf` (replaced with the latest Downloads copy)
+- This log.
+
+### Verification so far
+
+- Checked the repository root and Downloads for `stage3-console-logs.txt`; neither location contains it. No run log was created or scanned, and no source file was deleted.
+- Copied `C:\Users\nbkur\Downloads\stage3-report.pdf` to the repository root. The files' SHA-256 hashes match; current size is 276,942 bytes and last-write time is 2026-12-14 00:43:01 UTC, compared with the committed PDF's 275,342-byte blob.
+- Confirmed `docs/stage3/run-logs/run07.txt` still matches HEAD; hash begins `B4F3C3665B5C5F478E928F129B94C8D209DD8B5`.
+- Nothing staged or committed; awaiting the console log file or pasted contents before completing the split and presenting the full staged list.
